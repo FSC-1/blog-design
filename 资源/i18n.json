@@ -1,0 +1,28 @@
+{
+  "site.title": "范蜀成",
+  "site.description": "Python 全栈工程师 · AI 工程方向 · 应届生",
+
+  "nav.home": "首页",
+  "nav.posts": "文章",
+  "nav.works": "作品",
+  "nav.skipToContent": "跳到正文",
+
+  "home.viewWorks": "查看作品",
+  "home.viewPosts": "阅读文章",
+
+  "post.readingTime": "分钟阅读",
+  "post.publishedAt": "发布于",
+  "post.tags": "标签",
+  "post.back": "返回文章列表",
+
+  "work.role": "角色",
+  "work.period": "时间",
+  "work.tech": "技术栈",
+  "work.highlights": "项目亮点",
+
+  "footer.copyright": "© 范蜀成",
+  "footer.builtWith": "使用 Next.js 构建",
+
+  "error.notFound": "页面未找到",
+  "error.notFoundDesc": "你访问的页面不存在或已被移除。"
+}
