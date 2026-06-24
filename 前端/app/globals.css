@@ -1,0 +1,299 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   全局基础：底色、字体、滚动条
+   ========================================================= */
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #030008;
+  color: #e8e0ff;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 主滚动条：暗调，避免遮挡背景 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(10, 5, 24, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 46, 216, 0.25);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 46, 216, 0.45);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 焦点态：键盘可达性 */
+:where(button, a, [role="button"], input, textarea, select):focus-visible {
+  outline: 2px solid #ff2ed8;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* =========================================================
+   内容层（z-index 在背景之上）
+   ========================================================= */
+.cosmic-content {
+  position: relative;
+  z-index: 10;
+}
+
+/* =========================================================
+   黑洞背景层（fixed 满屏，z-index 0~9）
+   ========================================================= */
+.cosmic-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  /* 允许 GPU 合成 */
+  contain: strict;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* 层 1：深空星云（CSS 多径向渐变 + 模糊） */
+.cosmic-nebula {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(
+      ellipse 60% 50% at 18% 22%,
+      rgba(120, 90, 220, 0.35) 0%,
+      rgba(60, 30, 110, 0.18) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 55% at 82% 78%,
+      rgba(200, 60, 90, 0.32) 0%,
+      rgba(120, 30, 50, 0.18) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 80% 60% at 50% 50%,
+      rgba(40, 20, 70, 0.25) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at 10% 90%,
+      rgba(60, 70, 180, 0.22) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 90% 10%,
+      rgba(160, 50, 180, 0.22) 0%,
+      transparent 70%
+    ),
+    #030008;
+  filter: blur(28px) saturate(1.15);
+  opacity: 0.95;
+  animation: nebula-drift 24s ease-in-out infinite;
+  will-change: transform, filter;
+  /* 中心黑洞下方变暗，营造空间包裹感 */
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.85) 22%,
+    rgba(0, 0, 0, 1) 30%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.85) 22%,
+    rgba(0, 0, 0, 1) 30%,
+    rgba(0, 0, 0, 1) 100%
+  );
+}
+
+/* 层 2：粒子星空 canvas */
+.cosmic-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 层 4：吸积盘 canvas */
+.cosmic-disk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* 吸积盘自带发光，不需要额外滤镜 */
+}
+
+/* 层 5：黑洞核心（位于吸积盘之上，纯黑遮挡后景） */
+.cosmic-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20vw;
+  height: 20vw;
+  min-width: 160px;
+  min-height: 160px;
+  max-width: 320px;
+  max-height: 320px;
+  border-radius: 50%;
+  background: #000;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 24px 6px rgba(0, 0, 0, 0.95),
+    0 0 60px 12px rgba(0, 0, 0, 0.7);
+  z-index: 3;
+}
+
+/* 黑洞外侧柔化晕影（保证吸积盘融合自然） */
+.cosmic-core::after {
+  content: "";
+  position: absolute;
+  inset: -28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 56%,
+    rgba(255, 46, 216, 0.18) 64%,
+    rgba(153, 34, 204, 0.08) 76%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  z-index: -1;
+}
+
+/* =========================================================
+   内容卡片 / 排版
+   ========================================================= */
+@layer components {
+  .panel {
+    @apply relative rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.05) inset,
+      0 24px 60px -20px rgba(0, 0, 0, 0.6);
+  }
+
+  .panel-strong {
+    @apply relative rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-lg;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.07) inset,
+      0 30px 80px -24px rgba(0, 0, 0, 0.7);
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs text-cosmic-starlight/80;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-full border border-cosmic-magenta/40 bg-gradient-to-r from-cosmic-magenta/90 to-cosmic-violet/90 px-5 py-2 text-sm font-medium text-white shadow-lg shadow-cosmic-magenta/20 transition hover:from-cosmic-magenta hover:to-cosmic-violet hover:shadow-cosmic-magenta/40;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2 text-sm font-medium text-cosmic-starlight/90 transition hover:border-white/30 hover:bg-white/10;
+  }
+}
+
+/* =========================================================
+   Prose（Markdown 渲染）
+   ========================================================= */
+.prose-cosmic {
+  @apply text-cosmic-starlight/90 leading-relaxed;
+}
+.prose-cosmic h1 {
+  @apply mb-6 mt-2 text-3xl font-bold text-white;
+}
+.prose-cosmic h2 {
+  @apply mb-4 mt-10 border-b border-white/10 pb-2 text-2xl font-semibold text-white;
+}
+.prose-cosmic h3 {
+  @apply mb-3 mt-8 text-xl font-semibold text-white;
+}
+.prose-cosmic p {
+  @apply my-4;
+}
+.prose-cosmic ul,
+.prose-cosmic ol {
+  @apply my-4 ml-6 list-outside space-y-1;
+}
+.prose-cosmic ul {
+  @apply list-disc;
+}
+.prose-cosmic ol {
+  @apply list-decimal;
+}
+.prose-cosmic a {
+  @apply text-cosmic-magenta underline decoration-cosmic-magenta/40 underline-offset-4 transition hover:decoration-cosmic-magenta;
+}
+.prose-cosmic strong {
+  @apply font-semibold text-white;
+}
+.prose-cosmic blockquote {
+  @apply my-6 border-l-4 border-cosmic-magenta/60 bg-white/[0.03] px-4 py-2 italic text-cosmic-starlight/80;
+}
+.prose-cosmic hr {
+  @apply my-8 border-white/10;
+}
+.prose-cosmic code {
+  @apply rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm text-cosmic-starlight;
+}
+.prose-cosmic pre {
+  @apply my-6 overflow-x-auto rounded-lg border border-white/10 bg-black/40 p-4 font-mono text-sm;
+}
+.prose-cosmic pre code {
+  @apply bg-transparent p-0 text-cosmic-starlight;
+}
+.prose-cosmic table {
+  @apply my-6 w-full border-collapse text-left text-sm;
+}
+.prose-cosmic th,
+.prose-cosmic td {
+  @apply border border-white/10 px-3 py-2 align-top;
+}
+.prose-cosmic th {
+  @apply bg-white/[0.04] font-semibold text-white;
+}
+.prose-cosmic img {
+  @apply my-4 rounded-lg border border-white/10;
+}
+
+/* =========================================================
+   减少动画偏好
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-nebula {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
